@@ -1,0 +1,185 @@
+﻿@page "/"
+@using BloodDonationClient.Models
+@using BloodDonationClient.Services
+@inject EventReportService EventReportService
+@inject NavigationManager Navigation
+
+<PageTitle>HEMOVITA GLOBAL - UNESCO Blood Solidarity Network</PageTitle>
+
+<!-- Hero Section -->
+<div class="py-5 mb-5 position-relative overflow-hidden" style="background: radial-gradient(circle at 50% 20%, rgba(255, 75, 92, 0.15) 0%, rgba(7, 10, 17, 0.95) 70%); border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+    <div class="container py-4 text-center">
+        <div class="d-inline-flex align-items-center gap-2 mb-3">
+            <span class="radar-pulse-dot" style="background-color: var(--hemo-vitality, #FF4B5C);"></span>
+            <span class="hud-telemetry-badge hud-badge-unesco">UNESCO BIO-SOLIDARITY CHARTER</span>
+            <span class="badge bg-secondary bg-opacity-25 text-light font-monospace small">UN SDG 3: GOOD HEALTH</span>
+        </div>
+        
+        <h1 class="text-white fw-bold display-4 mb-3" style="letter-spacing: -0.03em; font-family: 'Space Grotesk', sans-serif;">
+            Every Drop Connects Humanity.<br />
+            <span style="background: linear-gradient(135deg, #FF4B5C 0%, #00F2FE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Decentralized Blood Solidarity.
+            </span>
+        </h1>
+        
+        <p class="text-light text-opacity-75 lead max-w-2xl mx-auto mb-4" style="font-size: 1.15rem; max-width: 720px;">
+            Coordinating safe, ethical, voluntary blood donation events globally to ensure zero stockouts for trauma centers and maternal emergency care.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="events" class="btn-vitality-pulse py-3 px-4">
+                <i class="bi bi-compass-fill fs-5"></i>
+                <span>Explore Active Missions</span>
+            </a>
+            <a href="register" class="btn-safety-glass py-3 px-4">
+                <i class="bi bi-person-plus-fill fs-5"></i>
+                <span>Enlist as a Global Donor</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Live Telemetry Section (Dynamically Consumed from /api/EventReports/summary) -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="hud-telemetry-badge hud-badge-verified">LIVE OPERATIONAL METRICS</span>
+            <span class="text-secondary small font-monospace">PULLED FROM API PORT 5234</span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Metric 1: Events Held -->
+            <div class="col-12 col-md-4">
+                <div class="hemovita-glass p-4 text-center h-100 position-relative">
+                    <div class="p-3 d-inline-block rounded-circle mb-3" style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3);">
+                        <i class="bi bi-calendar-check-fill fs-2 text-info"></i>
+                    </div>
+                    <div class="fs-1 fw-black text-white font-monospace mb-1">
+                        @if (isLoadingMetrics)
+                        {
+                            <span class="spinner-border spinner-border-sm text-info"></span>
+                        }
+                        else
+                        {
+                            <span>@totalEvents</span>
+                        }
+                    </div>
+                    <h6 class="text-secondary text-uppercase font-monospace mb-1" style="letter-spacing: 0.05em; font-size: 0.8rem;">
+                        MOBILIZATION EVENTS HELD
+                    </h6>
+                    <p class="small text-muted mb-0">Certified community donation drives completed.</p>
+                </div>
+            </div>
+
+            <!-- Metric 2: Blood Units Donated -->
+            <div class="col-12 col-md-4">
+                <div class="hemovita-glass p-4 text-center h-100 position-relative border-danger border-opacity-25" style="box-shadow: 0 0 25px rgba(255, 75, 92, 0.15);">
+                    <div class="p-3 d-inline-block rounded-circle mb-3" style="background: rgba(255, 75, 92, 0.15); border: 1px solid rgba(255, 75, 92, 0.4);">
+                        <i class="bi bi-droplet-fill fs-2 text-danger"></i>
+                    </div>
+                    <div class="fs-1 fw-black text-white font-monospace mb-1" style="color: #FF4B5C !important;">
+                        @if (isLoadingMetrics)
+                        {
+                            <span class="spinner-border spinner-border-sm text-danger"></span>
+                        }
+                        else
+                        {
+                            <span>@totalBloodUnits</span>
+                        }
+                    </div>
+                    <h6 class="text-danger text-uppercase font-monospace mb-1" style="letter-spacing: 0.05em; font-size: 0.8rem;">
+                        TOTAL BLOOD UNITS GATHERED
+                    </h6>
+                    <p class="small text-muted mb-0">Whole blood units banked for critical healthcare.</p>
+                </div>
+            </div>
+
+            <!-- Metric 3: Total Donors -->
+            <div class="col-12 col-md-4">
+                <div class="hemovita-glass p-4 text-center h-100 position-relative">
+                    <div class="p-3 d-inline-block rounded-circle mb-3" style="background: rgba(20, 184, 166, 0.1); border: 1px solid rgba(20, 184, 166, 0.3);">
+                        <i class="bi bi-people-fill fs-2 text-success"></i>
+                    </div>
+                    <div class="fs-1 fw-black text-white font-monospace mb-1">
+                        @if (isLoadingMetrics)
+                        {
+                            <span class="spinner-border spinner-border-sm text-success"></span>
+                        }
+                        else
+                        {
+                            <span>@totalParticipation</span>
+                        }
+                    </div>
+                    <h6 class="text-secondary text-uppercase font-monospace mb-1" style="letter-spacing: 0.05em; font-size: 0.8rem;">
+                        DONOR PARTICIPATIONS
+                    </h6>
+                    <p class="small text-muted mb-0">Humanitarian volunteers mobilized across sectors.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Bio-Solidarity Pillars -->
+    <div class="mb-5">
+        <h3 class="text-white fw-bold mb-4">Core Humanitarian Pillars</h3>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="hemovita-glass p-4 h-100">
+                    <i class="bi bi-shield-check fs-2 text-info mb-3 d-block"></i>
+                    <h5 class="text-white fw-bold mb-2">Universal Health Equity</h5>
+                    <p class="small text-light text-opacity-75 mb-0">
+                        Zero commercialization of human blood. Donated resources are allocated strictly based on medical urgency regardless of geographic borders.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hemovita-glass p-4 h-100">
+                    <i class="bi bi-thermometer-snow fs-2 text-success mb-3 d-block"></i>
+                    <h5 class="text-white fw-bold mb-2">Certified Cold-Chain Bio-Security</h5>
+                    <p class="small text-light text-opacity-75 mb-0">
+                        Strict temperature tracking, sterile single-use kits, and high-standard screening ensure complete donor and recipient safety.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hemovita-glass p-4 h-100">
+                    <i class="bi bi-radar fs-2 text-danger mb-3 d-block"></i>
+                    <h5 class="text-white fw-bold mb-2">Real-Time Hemodynamic Tracking</h5>
+                    <p class="small text-light text-opacity-75 mb-0">
+                        Live monitoring of blood reserve variants (O-, O+, AB-, etc.) to prevent regional trauma bank depletion before emergencies arise.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int totalEvents = 0;
+    private int totalBloodUnits = 0;
+    private int totalParticipation = 0;
+    private bool isLoadingMetrics = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            isLoadingMetrics = true;
+            var summary = await EventReportService.GetEventSummaryAsync();
+            if (summary != null)
+            {
+                totalEvents = summary.TotalEvents;
+                totalBloodUnits = summary.TotalBloodUnits;
+                totalParticipation = summary.TotalParticipation;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[Home.razor] Error pulling metrics: {ex.Message}");
+        }
+        finally
+        {
+            isLoadingMetrics = false;
+        }
+    }
+}

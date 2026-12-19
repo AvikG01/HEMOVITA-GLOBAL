@@ -1,0 +1,75 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using BloodDonationClient.Layout
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <Authorizing>
+                    <div class="d-flex flex-column justify-content-center align-items-center vh-100 text-center" style="background: var(--hemo-obsidian, #070A11);">
+                        <div class="spinner-border text-danger mb-3" style="width: 3.5rem; height: 3.5rem;" role="status">
+                            <span class="visually-hidden">Verifying mission credentials...</span>
+                        </div>
+                        <div class="hud-telemetry-badge hud-badge-unesco mb-2">UNESCO BIO-SECURITY VERIFICATION</div>
+                        <h5 class="text-white fw-bold mb-1">Verifying Humanitarian Credentials...</h5>
+                        <p class="text-muted font-monospace small">AUTHENTICATING CRYPTOGRAPHIC JWT SIGNATURE</p>
+                    </div>
+                </Authorizing>
+                <NotAuthorized>
+                    @if (context.User.Identity == null || !context.User.Identity.IsAuthenticated)
+                    {
+                        <!-- Unauthenticated visitor: Capture route & redirect to login -->
+                        <RedirectToLogin />
+                    }
+                    else
+                    {
+                        <!-- Authenticated user without sufficient role clearance (e.g. Donor on Admin Route) -->
+                        <div class="container my-5 py-5">
+                            <div class="row justify-content-center">
+                                <div class="col-md-8 col-lg-6 text-center">
+                                    <div class="hemovita-glass p-5 border border-danger border-opacity-50 shadow-lg">
+                                        <div class="mb-3">
+                                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger px-3 py-2 font-monospace fs-6">
+                                                <i class="bi bi-shield-slash-fill me-1"></i> HTTP 403 // CLEARANCE DENIED
+                                            </span>
+                                        </div>
+                                        <h3 class="text-white fw-bold mb-2">Insufficient Mission Permissions</h3>
+                                        <p class="text-light text-opacity-75 mb-4">
+                                            Your authenticated account (<span class="text-info font-monospace">@context.User.Identity.Name</span>) carries the role 
+                                            <span class="badge bg-secondary font-monospace">@(context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "user")</span>, 
+                                            which lacks clearance for this UNESCO Administrative Command sector.
+                                        </p>
+                                        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                                            <a href="/" class="btn-safety-glass">
+                                                <i class="bi bi-house-door-fill"></i> Return to Global Grid
+                                            </a>
+                                            <a href="/my-registrations" class="btn-vitality-pulse">
+                                                <i class="bi bi-card-checklist"></i> My Donor Passes
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <div class="container my-5 py-5 text-center">
+                    <div class="hemovita-glass p-5 max-w-md mx-auto">
+                        <i class="bi bi-compass fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+                        <span class="hud-telemetry-badge hud-badge-urgent mb-2">HTTP 404 // SECTOR NOT LOCATED</span>
+                        <h3 class="text-white fw-bold mb-2">Coordinates Not Found</h3>
+                        <p class="text-muted mb-4">The requested destination or medical mission page does not exist within the registry.</p>
+                        <a href="/" class="btn-safety-glass">
+                            <i class="bi bi-arrow-left me-1"></i> Return to Registry Overview
+                        </a>
+                    </div>
+                </div>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

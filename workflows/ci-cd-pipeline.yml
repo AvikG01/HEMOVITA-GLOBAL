@@ -1,0 +1,39 @@
+name: Blood Donation App - CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-verify:
+    name: Build & Verify Solution
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+
+    - name: Set up .NET 9 SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore BloodDonationApp.sln
+
+    - name: Build Solution
+      run: dotnet build BloodDonationApp.sln --no-restore --configuration Release
+
+    - name: Publish Backend API
+      run: |
+        dotnet publish BloodDonationAPI/BloodDonationAPI.csproj \
+          --configuration Release \
+          --output ./publish/api
+
+    - name: Publish Blazor Client
+      run: |
+        dotnet publish BloodDonationClient/BloodDonationClient.csproj \
+          --configuration Release \
+          --output ./publish/client

@@ -1,0 +1,594 @@
+/* =========================
+   :root - CSS Variables
+   ========================= */
+:root {
+    /* Font Family */
+    --font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    /* Colors */
+    --primary-color: #1b6ec2;
+    --primary-hover-color: #1861ac;
+    --secondary-color: #28a745;
+    --secondary-hover-color: #1e7e34;
+    --link-color: #0071c1;
+    --valid-color: #26b050;
+    --invalid-color: red;
+    --error-bg-color: lightyellow;
+    --error-text-color: #FFE500;
+    --hero-bg-color: #007bff;
+    --hero-text-color: #ffffff;
+    --placeholder-color: #6c757d;
+    --placeholder-focus-text-align: start;
+    --placeholder-default-text-align: end;
+    /* Sizing */
+    --border-radius: 0.5rem;
+    --input-padding-left: 2.5rem;
+    --form-icon-size: 1.2rem;
+    --spinner-margin-right: 5px;
+    --btn-min-width: 200px;
+    /* Shadows & Transitions */
+    --box-shadow-default: 0 12px 24px rgba(0, 0, 0, 0.2);
+    --box-shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.1);
+    --transition-speed: 0.3s;
+    --transition-ease: ease-in-out;
+}
+
+/* =========================
+   Base Styles
+   ========================= */
+html, body {
+    font-family: var(--font-family);
+}
+
+h1:focus {
+    outline: none;
+}
+
+a, .btn-link {
+    color: var(--link-color);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    transition: background-color var(--transition-speed) var(--transition-ease), border-color var(--transition-speed) var(--transition-ease);
+}
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover-color);
+        border-color: var(--primary-hover-color);
+    }
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid var(--valid-color);
+}
+
+.invalid {
+    outline: 1px solid var(--invalid-color);
+}
+
+.validation-message {
+    color: var(--invalid-color);
+}
+
+code {
+    color: #c02d76;
+}
+
+/* =========================
+   Blazor Error UI
+   ========================= */
+#blazor-error-ui {
+    color-scheme: light only;
+    background: var(--error-bg-color);
+    color: var(--error-text-color);
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }
+
+#blazor-error-ui {
+    /* Ensures the error UI is hidden by default */
+    display: none;
+}
+
+/* =========================
+   Loading Progress
+   ========================= */
+.loading-progress {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: var(--primary-color);
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+/* =========================
+   Form Floating Placeholder
+   ========================= */
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--placeholder-color);
+    text-align: var(--placeholder-default-text-align);
+    font-style: italic;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: var(--placeholder-focus-text-align);
+}
+
+/* =========================
+   Hero Section
+   ========================= */
+.hero-section,
+.event-hero {
+    background-color: var(--hero-bg-color);
+    color: var(--hero-text-color);
+}
+
+    .hero-section h1,
+    .event-hero h1 {
+        font-weight: 700;
+    }
+
+    .hero-section p.lead,
+    .event-hero p.lead {
+        font-size: 1.25rem;
+    }
+
+@media (max-width: 768px) {
+    .hero-section h1,
+    .event-hero h1 {
+        font-size: 2rem;
+    }
+
+    .hero-section p.lead,
+    .event-hero p.lead {
+        font-size: 1rem;
+    }
+}
+
+/* =========================
+   Search and Filter Section
+   ========================= */
+.search-filter-section input,
+.search-filter-section button {
+    border-radius: 0.25rem;
+}
+
+/* =========================
+   Card Components
+   ========================= */
+
+/* General Card Styles */
+.card {
+    transition: box-shadow var(--transition-speed) var(--transition-ease);
+    border: none;
+    border-radius: var(--border-radius);
+}
+
+    .card:hover {
+        /* Removed the transform property to eliminate the wiggle effect */
+        /* transform: translateY(-5px); */
+        box-shadow: var(--box-shadow-hover);
+    }
+
+/* Event Card Specific Styles */
+.event-card {
+    /* Inherits from .card */
+}
+
+    .event-card:hover {
+        box-shadow: var(--box-shadow-default);
+    }
+
+    .event-card .card-title {
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .event-card .card-text {
+        color: #6c757d;
+    }
+
+    .event-card .btn-primary {
+        background-color: var(--secondary-color);
+        border-color: var(--secondary-color);
+        transition: background-color var(--transition-speed) var(--transition-ease), border-color var(--transition-speed) var(--transition-ease);
+    }
+
+        .event-card .btn-primary:hover {
+            background-color: var(--secondary-hover-color);
+            border-color: var(--secondary-hover-color);
+        }
+
+    .event-card .card-header {
+        font-size: 1.25rem;
+    }
+
+    .event-card .list-group-item {
+        border: none;
+        padding: 0.75rem 1.25rem;
+    }
+
+        .event-card .list-group-item i {
+            font-size: 1.2rem;
+        }
+
+    .event-card .btn-secondary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+/* Statistics, Services, and How It Works Cards */
+.stats-card,
+.service-card,
+.how-it-works-card {
+    /* Inherits from .card */
+}
+
+    .stats-card:hover,
+    .service-card:hover,
+    .how-it-works-card:hover {
+        box-shadow: var(--box-shadow-default);
+    }
+
+    .stats-card i,
+    .service-card i,
+    .how-it-works-card i {
+        font-size: 3rem;
+    }
+
+@media (max-width: 768px) {
+    .stats-card i,
+    .service-card i,
+    .how-it-works-card i,
+    .event-card .list-group-item i {
+        font-size: 2.5rem;
+    }
+
+    .event-card .list-group-item i {
+        font-size: 1rem;
+    }
+}
+
+/* Environmental Impact Card */
+.environmental-impact-card {
+    border: none;
+    border-radius: var(--border-radius);
+}
+
+    .environmental-impact-card h5 {
+        font-weight: 600;
+    }
+
+    .environmental-impact-card p {
+        color: #6c757d;
+    }
+
+/* =========================
+   Call to Action Section
+   ========================= */
+.btn-group .btn {
+    min-width: var(--btn-min-width);
+}
+
+    .btn-group .btn i {
+        font-size: 1.2rem;
+    }
+
+/* =========================
+   Form Icon and Input Padding
+   ========================= */
+.form-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: var(--placeholder-color);
+    pointer-events: none;
+    font-size: var(--form-icon-size);
+}
+
+.form-control.ps-4,
+.form-select.ps-4,
+.input-textarea.ps-4 {
+    padding-left: var(--input-padding-left);
+}
+
+/* =========================
+   Spinner Alignment in Buttons
+   ========================= */
+.spinner-border,
+.spinner-border-sm {
+    margin-right: var(--spinner-margin-right);
+}
+
+/* =========================
+   Button Icon Spacing
+   ========================= */
+.btn .bi {
+    margin-right: 5px;
+}
+
+/* =========================
+   Alert Box Transitions
+   ========================= */
+.alert {
+    transition: opacity 0.3s var(--transition-ease);
+}
+
+/* =========================
+   Placeholder Styling
+   ========================= */
+.form-control::placeholder,
+.form-select::placeholder,
+.input-textarea::placeholder {
+    color: var(--placeholder-color);
+    font-style: italic;
+}
+
+/* =========================
+   Responsive Adjustments
+   ========================= */
+@media (max-width: 768px) {
+    /* Hero Sections already handled above */
+
+    /* Additional responsive styles can be added here if needed */
+}
+/* =========================
+   Navigation Bar Styling
+   ========================= */
+.nav .nav-link {
+    color: black !important; /* Ensure the font color is black */
+    text-decoration: none; /* Optional: Removes underline */
+    font-weight: bold; /* Optional: Makes the font bold */
+    transition: color var(--transition-speed) var(--transition-ease); /* Adds smooth transition */
+}
+
+    .nav .nav-link:hover {
+        color: var(--primary-hover-color); /* Optional: Change color on hover */
+    }
+
+/* ==========================================================================
+   HEMOVITA GLOBAL - UNESCO Humanitarian UI/UX Design System Primitives
+   ========================================================================== */
+
+:root {
+    --hemo-vitality: #FF4B5C;
+    --hemo-vitality-dark: #D31027;
+    --hemo-vitality-glow: rgba(255, 75, 92, 0.4);
+    --hemo-safety-teal: #14B8A6;
+    --hemo-safety-dark: #0D9488;
+    --hemo-safety-glow: rgba(20, 184, 166, 0.3);
+    --hemo-cyber-cyan: #00F2FE;
+    --hemo-gold: #F59E0B;
+    --hemo-obsidian: #070A11;
+    --hemo-surface: #0D1322;
+    --hemo-surface-card: rgba(13, 19, 34, 0.85);
+    --hemo-glass-border: rgba(255, 255, 255, 0.09);
+    --hemo-text-primary: #F8FAFC;
+    --hemo-text-muted: #94A3B8;
+}
+
+/* Glassmorphism Surface Base */
+.hemovita-glass {
+    background: var(--hemo-surface-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--hemo-glass-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hemovita-glass:hover {
+    border-color: rgba(0, 242, 254, 0.3);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 25px var(--hemo-safety-glow);
+}
+
+/* Vitality Pulse Button */
+.btn-vitality-pulse {
+    background: linear-gradient(135deg, var(--hemo-vitality-dark) 0%, var(--hemo-vitality) 100%);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 12px 28px;
+    box-shadow: 0 4px 15px var(--hemo-vitality-glow);
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-vitality-pulse:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 75, 92, 0.6);
+    filter: brightness(1.1);
+}
+
+.btn-vitality-pulse:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Safety Glass Secondary Button */
+.btn-safety-glass {
+    background: rgba(20, 184, 166, 0.12);
+    color: var(--hemo-safety-teal) !important;
+    border: 1px solid rgba(20, 184, 166, 0.35);
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 12px 24px;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-safety-glass:hover {
+    background: rgba(20, 184, 166, 0.22);
+    border-color: var(--hemo-safety-teal);
+    box-shadow: 0 0 20px var(--hemo-safety-glow);
+    color: #FFFFFF !important;
+}
+
+/* Telemetry Badge */
+.hud-telemetry-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.hud-badge-unesco {
+    background: rgba(0, 242, 254, 0.1);
+    color: var(--hemo-cyber-cyan);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+}
+
+.hud-badge-urgent {
+    background: rgba(255, 75, 92, 0.15);
+    color: var(--hemo-vitality);
+    border: 1px solid rgba(255, 75, 92, 0.4);
+    box-shadow: 0 0 10px rgba(255, 75, 92, 0.2);
+}
+
+.hud-badge-verified {
+    background: rgba(20, 184, 166, 0.15);
+    color: var(--hemo-safety-teal);
+    border: 1px solid rgba(20, 184, 166, 0.4);
+}
+
+/* Animated Radar Pulse */
+.radar-pulse-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--hemo-vitality);
+    border-radius: 50%;
+    display: inline-block;
+    position: relative;
+}
+
+.radar-pulse-dot::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-color: inherit;
+    border-radius: inherit;
+    animation: hemo-radar-wave 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes hemo-radar-wave {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* Holographic Donor Pass */
+.donor-pass-hologram {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.2) 0%, rgba(7, 10, 17, 0.8) 100%);
+    border: 1px solid rgba(20, 184, 166, 0.4);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(13, 148, 136, 0.25);
+}
+
+.donor-pass-hologram::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 40%, rgba(0, 242, 254, 0.08) 50%, transparent 60%);
+    animation: hemo-hologram-shimmer 6s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes hemo-hologram-shimmer {
+    0% { transform: translateY(-30%) rotate(25deg); }
+    100% { transform: translateY(30%) rotate(25deg); }
+}

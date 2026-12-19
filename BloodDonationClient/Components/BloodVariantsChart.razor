@@ -1,0 +1,267 @@
+﻿@*
+   HEMOVITA GLOBAL - Pure Blazor SVG Hemodynamic Telemetry Component
+   Replaces legacy Chart.js and chartHelper.js with zero JavaScript dependencies
+*@
+
+<div class="hemovita-chart-terminal hemovita-glass p-4" role="region" aria-label="Blood Variants Telemetry Chart">
+    <!-- Header with Telemetry Controls -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="radar-pulse-dot"></span>
+                <span class="hud-telemetry-badge hud-badge-unesco">UNESCO BIO-TELEMETRY</span>
+            </div>
+            <h5 class="text-white fw-bold mb-0 mt-1">Hemodynamic Variant Distribution</h5>
+        </div>
+        
+        <!-- View Toggle Controls -->
+        <div class="btn-group btn-group-sm mt-2 mt-md-0" role="group" aria-label="Chart View Switcher">
+            <button type="button" 
+                    class="btn @(currentView == ViewMode.Donut ? "btn-danger text-white fw-bold" : "btn-outline-secondary text-light")" 
+                    @onclick="() => currentView = ViewMode.Donut">
+                <i class="bi bi-pie-chart-fill me-1"></i> Donut HUD
+            </button>
+            <button type="button" 
+                    class="btn @(currentView == ViewMode.Matrix ? "btn-danger text-white fw-bold" : "btn-outline-secondary text-light")" 
+                    @onclick="() => currentView = ViewMode.Matrix">
+                <i class="bi bi-bar-chart-steps me-1"></i> Matrix Grid
+            </button>
+        </div>
+    </div>
+
+    @if (TotalUnits <= 0)
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-droplet-half fs-1 text-danger opacity-50 mb-3 d-block"></i>
+            <p class="mb-0">No blood collection data recorded for this mission report yet.</p>
+        </div>
+    }
+    else if (currentView == ViewMode.Donut)
+    {
+        <!-- Mode 1: Interactive SVG Donut HUD -->
+        <div class="row align-items-center g-4">
+            <!-- Left: SVG Circular Donut -->
+            <div class="col-12 col-md-6 text-center">
+                <div class="svg-donut-container position-relative d-inline-block">
+                    <svg viewBox="0 0 240 240" width="240" height="240" class="donut-svg" role="graphics-document">
+                        <!-- Background Glow Track -->
+                        <circle cx="120" cy="120" r="85" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="26" />
+
+                        <!-- SVG Segments -->
+                        @{
+                            double accumulatedOffset = 0;
+                            const double circumference = 2 * Math.PI * 85; // ~534.07
+                        }
+                        @for (int i = 0; i < ChartSlices.Count; i++)
+                        {
+                            var slice = ChartSlices[i];
+                            var strokeDasharray = $"{slice.StrokeLength:F2} {circumference:F2}";
+                            var strokeDashoffset = (-accumulatedOffset).ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                            var isSelected = activeSliceIndex == i;
+                            var sliceIndex = i;
+
+                            <circle cx="120" cy="120" r="85"
+                                    fill="none"
+                                    stroke="@slice.Color"
+                                    stroke-width="@(isSelected ? "32" : "26")"
+                                    stroke-dasharray="@strokeDasharray"
+                                    stroke-dashoffset="@strokeDashoffset"
+                                    class="donut-segment"
+                                    style="cursor: pointer; transition: stroke-width 0.25s ease, filter 0.25s ease; filter: @(isSelected ? $"drop-shadow(0 0 8px {slice.Color})" : "none");"
+                                    @onmouseover="() => activeSliceIndex = sliceIndex"
+                                    @onclick="() => activeSliceIndex = sliceIndex" />
+
+                            accumulatedOffset += slice.StrokeLength;
+                        }
+
+                        <!-- Inner Core Overlay -->
+                        <circle cx="120" cy="120" r="64" fill="#0D1322" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1.5" />
+                    </svg>
+
+                    <!-- Center Holographic Digital Readout -->
+                    <div class="donut-center-readout position-absolute top-50 start-50 translate-middle text-center pointer-events-none">
+                        @if (ActiveSlice != null)
+                        {
+                            <span class="fs-4 fw-black text-white font-monospace d-block">@ActiveSlice.Count</span>
+                            <span class="badge" style="background-color: @ActiveSlice.Color; color: #000; font-weight: 800; font-size: 0.75rem;">
+                                @ActiveSlice.Label (@ActiveSlice.Percentage.ToString("F1")%)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="fs-3 fw-bold text-white font-monospace d-block">@TotalUnits</span>
+                            <span class="text-info text-uppercase font-monospace" style="font-size: 0.7rem; letter-spacing: 0.05em;">TOTAL UNITS</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Interactive Legend & Medical Profile Details -->
+            <div class="col-12 col-md-6">
+                <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);">
+                    <div class="text-uppercase text-secondary font-monospace mb-2" style="font-size: 0.75rem;">Active Variant Telemetry:</div>
+                    @if (ActiveSlice != null)
+                    {
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fs-5 fw-bold text-white">Variant @ActiveSlice.Label</span>
+                            <span class="badge font-monospace px-2 py-1" style="background: rgba(255, 255, 255, 0.1); color: @ActiveSlice.Color; border: 1px solid @ActiveSlice.Color;">
+                                @ActiveSlice.Count Units (@ActiveSlice.Percentage.ToString("F1")%)
+                            </span>
+                        </div>
+                        <p class="small text-light text-opacity-75 mb-3">@ActiveSlice.ClinicalNote</p>
+                    }
+                    else
+                    {
+                        <p class="small text-muted mb-3">Hover or tap any donut ring slice to inspect volumetric breakdown and clinical compatibility profile.</p>
+                    }
+
+                    <!-- Variant Micro-Chips Grid -->
+                    <div class="d-flex flex-wrap gap-2 pt-2 border-top border-secondary border-opacity-25">
+                        @for (int i = 0; i < ChartSlices.Count; i++)
+                        {
+                            var slice = ChartSlices[i];
+                            var idx = i;
+                            <button type="button" 
+                                    class="btn btn-sm text-start font-monospace @(activeSliceIndex == idx ? "border-white" : "")"
+                                    style="background: rgba(255, 255, 255, 0.05); color: #FFF; border: 1px solid @(activeSliceIndex == idx ? slice.Color : "rgba(255, 255, 255, 0.1)"); font-size: 0.78rem;"
+                                    @onclick="() => activeSliceIndex = idx">
+                                <span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background-color: @slice.Color;"></span>
+                                <strong>@slice.Label:</strong> @slice.Count
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Mode 2: Matrix Grid Progress Meters -->
+        <div class="matrix-grid-container">
+            <div class="row g-3">
+                @foreach (var slice in ChartSlices)
+                {
+                    <div class="col-12 col-sm-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge fw-bold" style="background-color: @slice.Color; color: #070A11; font-family: monospace;">
+                                        @slice.Label
+                                    </span>
+                                    @if (slice.Label == "O-")
+                                    {
+                                        <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">UNIVERSAL RBC</span>
+                                    }
+                                    else if (slice.Label == "AB+")
+                                    {
+                                        <span class="badge bg-info text-dark" style="font-size: 0.65rem;">UNIVERSAL PLASMA</span>
+                                    }
+                                </div>
+                                <span class="text-white font-monospace fw-bold">@slice.Count Units</span>
+                            </div>
+                            
+                            <!-- Telemetry Bar -->
+                            <div class="progress" style="height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px;">
+                                <div class="progress-bar" 
+                                     role="progressbar" 
+                                     style="width: @(slice.Percentage)%; background: @slice.Color; box-shadow: 0 0 10px @slice.Color;" 
+                                     aria-valuenow="@slice.Count" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="@TotalUnits"></div>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted font-monospace mt-1" style="font-size: 0.72rem;">
+                                <span>Yield</span>
+                                <span>@slice.Percentage.ToString("F1")% of Total</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    public enum ViewMode { Donut, Matrix }
+
+    [Parameter] public string CanvasId { get; set; } = $"hemoChart_{Guid.NewGuid():N}";
+    [Parameter] public List<string> Labels { get; set; } = new();
+    [Parameter] public List<int> Data { get; set; } = new();
+
+    private ViewMode currentView = ViewMode.Donut;
+    private int? activeSliceIndex = null;
+
+    private int TotalUnits => Data?.Sum() ?? 0;
+
+    private SliceData ActiveSlice => 
+        (activeSliceIndex.HasValue && activeSliceIndex.Value >= 0 && activeSliceIndex.Value < ChartSlices.Count) 
+            ? ChartSlices[activeSliceIndex.Value] 
+            : null;
+
+    private List<SliceData> ChartSlices
+    {
+        get
+        {
+            var list = new List<SliceData>();
+            if (Labels == null || Data == null || Labels.Count != Data.Count || TotalUnits == 0)
+                return list;
+
+            const double circumference = 2 * Math.PI * 85;
+
+            for (int i = 0; i < Labels.Count; i++)
+            {
+                var label = Labels[i];
+                var count = Data[i];
+                var pct = (double)count / TotalUnits * 100.0;
+                var strokeLen = (pct / 100.0) * circumference;
+
+                list.Add(new SliceData
+                {
+                    Label = label,
+                    Count = count,
+                    Percentage = pct,
+                    StrokeLength = strokeLen,
+                    Color = GetVariantColor(label),
+                    ClinicalNote = GetClinicalNote(label)
+                });
+            }
+            return list;
+        }
+    }
+
+    private string GetVariantColor(string label) => label switch
+    {
+        "O-" => "#F59E0B",  // Universal Gold
+        "O+" => "#FF4B5C",  // Vitality Arterial Pulse
+        "A+" => "#14B8A6",  // Biosafety Teal
+        "A-" => "#00F2FE",  // Cyber Cyan
+        "B+" => "#3B82F6",  // Royal Blue
+        "B-" => "#818CF8",  // Indigo
+        "AB+" => "#8B5CF6", // Rare Violet
+        "AB-" => "#EC4899", // Magenta
+        _ => "#94A3B8"
+    };
+
+    private string GetClinicalNote(string label) => label switch
+    {
+        "O-" => "Universal Red Blood Cell Donor. Critical for emergency trauma resuscitation when recipient blood type is unknown.",
+        "O+" => "Most prevalent blood type worldwide. Highly compatible with all positive blood groups (O+, A+, B+, AB+).",
+        "A+" => "High-demand variant for platelet donation and scheduled clinical surgeries.",
+        "A-" => "Can provide red blood cells to A-, A+, AB-, and AB+ patients.",
+        "B+" => "Vital for treating sickle cell disease, thalassemia, and recurring transfusion requirements.",
+        "B-" => "Rare global variant. Can donate to B-, B+, AB-, and AB+ recipients.",
+        "AB+" => "Universal Plasma Donor. Can receive red blood cells from any blood group.",
+        "AB-" => "The rarest blood type in the world (<1% global population). Universal plasma donor for all negative types.",
+        _ => "Standard clinical blood group collection."
+    };
+
+    private class SliceData
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public double Percentage { get; set; }
+        public double StrokeLength { get; set; }
+        public string Color { get; set; } = "#FFF";
+        public string ClinicalNote { get; set; } = string.Empty;
+    }
+}

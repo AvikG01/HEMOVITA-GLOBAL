@@ -1,0 +1,227 @@
+﻿@page "/events"
+@using BloodDonationClient.Models
+@using BloodDonationClient.Services
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+<PageTitle>Active Missions Grid - HEMOVITA GLOBAL</PageTitle>
+
+<!-- Hero Section -->
+<div class="py-5 mb-4 border-bottom border-secondary border-opacity-25" style="background: linear-gradient(180deg, rgba(7, 10, 17, 0.95) 0%, rgba(13, 19, 34, 0.8) 100%);">
+    <div class="container text-center">
+        <div class="d-inline-flex align-items-center gap-2 mb-2">
+            <span class="radar-pulse-dot"></span>
+            <span class="hud-telemetry-badge hud-badge-unesco">UNESCO GLOBAL SOLIDARITY NETWORK</span>
+        </div>
+        <h1 class="text-white fw-bold display-5 mb-2" style="letter-spacing: -0.03em;">
+            Humanitarian Blood Donation Drives
+        </h1>
+        <p class="text-light text-opacity-75 lead max-w-2xl mx-auto mb-0" style="font-size: 1.1rem;">
+            Discover, coordinate, and register for certified mobile blood donation missions worldwide.
+        </p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Search & Filter Console -->
+    <div class="hemovita-glass p-4 mb-5">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-md-4">
+                <div class="position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary"></i>
+                    <input type="text" 
+                           class="form-control text-white ps-5 py-2 rounded-3" 
+                           style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);"
+                           placeholder="Search missions by title..." 
+                           @bind="searchTerm" 
+                           @bind:event="oninput" 
+                           @bind:after="ApplyFilters" />
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="position-relative">
+                    <input type="date" 
+                           class="form-control text-white py-2 rounded-3" 
+                           style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);"
+                           @bind="filterDate" 
+                           @bind:after="ApplyFilters" />
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="position-relative">
+                    <i class="bi bi-geo-alt position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary"></i>
+                    <input type="text" 
+                           class="form-control text-white ps-5 py-2 rounded-3" 
+                           style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);"
+                           placeholder="Filter by location..." 
+                           @bind="filterLocation" 
+                           @bind:event="oninput" 
+                           @bind:after="ApplyFilters" />
+                </div>
+            </div>
+            <div class="col-12 col-md-2">
+                <button class="btn btn-outline-secondary w-100 py-2 rounded-3 text-light" @onclick="ResetFilters">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Missions Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="hud-telemetry-badge hud-badge-verified">ACTIVE REGISTRY</span>
+            <h3 class="text-white fw-bold mb-0 mt-1">Upcoming Mobilizations</h3>
+        </div>
+        <span class="badge font-monospace px-3 py-2 text-white" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);">
+            @filteredEvents.Count Active Mission@(filteredEvents.Count == 1 ? "" : "s")
+        </span>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-danger mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading registry...</span>
+            </div>
+            <p class="text-muted font-monospace small">COMMUNICATING WITH GLOBAL HEALTH DIRECTORY...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between shadow-sm rounded-3" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div>@errorMessage</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="LoadEvents">Retry</button>
+        </div>
+    }
+    else if (filteredEvents.Count > 0)
+    {
+        <div class="row g-4">
+            @foreach (var evt in filteredEvents)
+            {
+                var timeRemaining = evt.EventDate - DateTime.UtcNow;
+                var isUpcoming = timeRemaining.TotalSeconds > 0;
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="hemovita-glass h-100 p-4 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div>
+                            <!-- Mission Meta Header -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge font-monospace" style="background: rgba(0, 242, 254, 0.1); color: var(--hemo-cyber-cyan); border: 1px solid rgba(0, 242, 254, 0.3);">
+                                    #EVT-@evt.Id.ToString("D4")
+                                </span>
+                                @if (isUpcoming)
+                                {
+                                    <span class="text-info font-monospace small">
+                                        <i class="bi bi-clock me-1"></i>In @((int)timeRemaining.TotalDays)d @timeRemaining.Hours h
+                                    </span>
+                                }
+                            </div>
+
+                            <h4 class="text-white fw-bold mb-2">@evt.Title</h4>
+                            <p class="text-light text-opacity-75 small lh-base mb-4">
+                                @(evt.Description.Length > 130 ? evt.Description.Substring(0, 130) + "..." : evt.Description)
+                            </p>
+                        </div>
+
+                        <div>
+                            <!-- Date & Location Badges -->
+                            <div class="p-3 rounded-3 mb-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);">
+                                <div class="d-flex align-items-center gap-2 text-white mb-2 small">
+                                    <i class="bi bi-calendar-event text-danger"></i>
+                                    <span>@evt.EventDate.ToString("ddd, MMM dd, yyyy - hh:mm tt")</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 text-muted small text-truncate">
+                                    <i class="bi bi-geo-alt-fill text-info"></i>
+                                    <span class="text-truncate">@evt.Location</span>
+                                </div>
+                            </div>
+
+                            <!-- Action Button -->
+                            <a href="@($"/events/{evt.Id}")" class="btn-safety-glass w-100 text-center">
+                                <span>Inspect Mission Dossier</span>
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="hemovita-glass p-5 text-center my-4">
+            <i class="bi bi-calendar-x fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+            <h4 class="text-white fw-bold mb-2">No Matching Missions Found</h4>
+            <p class="text-muted max-w-md mx-auto mb-3">
+                No active blood donation drives correspond to your specified criteria. Try clearing or expanding your search filters.
+            </p>
+            <button class="btn-safety-glass" @onclick="ResetFilters">Clear Filter Parameters</button>
+        </div>
+    }
+</div>
+
+@code {
+    private List<EventDto> events = new List<EventDto>();
+    private List<EventDto> filteredEvents = new List<EventDto>();
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
+
+    private string searchTerm = string.Empty;
+    private DateTime? filterDate = null;
+    private string filterLocation = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEvents();
+    }
+
+    private async Task LoadEvents()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            events = await EventService.GetAllEventsAsync();
+            if (!string.IsNullOrEmpty(EventService.LastErrorMessage))
+            {
+                errorMessage = EventService.LastErrorMessage;
+            }
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error connecting to the event directory: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ApplyFilters()
+    {
+        var now = DateTime.UtcNow;
+
+        filteredEvents = events
+            .Where(e =>
+                (string.IsNullOrWhiteSpace(searchTerm) || e.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || e.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) &&
+                (!filterDate.HasValue || e.EventDate.Date == filterDate.Value.Date) &&
+                (string.IsNullOrWhiteSpace(filterLocation) || e.Location.Contains(filterLocation, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(e => e.EventDate)
+            .ToList();
+    }
+
+    private void ResetFilters()
+    {
+        searchTerm = string.Empty;
+        filterDate = null;
+        filterLocation = string.Empty;
+        ApplyFilters();
+    }
+}

@@ -1,0 +1,231 @@
+﻿@page "/my-registrations"
+@using BloodDonationClient.Models
+@using BloodDonationClient.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject RegistrationService RegistrationService
+@inject NavigationManager Navigation
+
+<PageTitle>My Donor Passes - HEMOVITA GLOBAL</PageTitle>
+
+<div class="py-4 mb-4 border-bottom border-secondary border-opacity-25" style="background: linear-gradient(180deg, rgba(7, 10, 17, 0.95) 0%, rgba(13, 19, 34, 0.7) 100%);">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="radar-pulse-dot"></span>
+                    <span class="hud-telemetry-badge hud-badge-verified">ACTIVE DONOR TELEMETRY</span>
+                </div>
+                <h2 class="text-white fw-bold mb-0">My Humanitarian Donor Passes</h2>
+            </div>
+            <a href="/events" class="btn-safety-glass">
+                <i class="bi bi-compass me-1"></i> Browse More Missions
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success d-flex align-items-center justify-content-between shadow-sm rounded-3 mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div>@successMessage</div>
+            </div>
+            <button type="button" class="btn-close" @onclick="() => successMessage = string.Empty"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between shadow-sm rounded-3 mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div>@errorMessage</div>
+            </div>
+            <button type="button" class="btn-close" @onclick="() => errorMessage = string.Empty"></button>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-danger mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading passes...</span>
+            </div>
+            <p class="text-muted font-monospace small">RETRIEVING DONOR PASS TELEMETRY...</p>
+        </div>
+    }
+    else if (registrations.Count > 0)
+    {
+        <div class="row g-4">
+            @foreach (var reg in registrations)
+            {
+                var timeRemaining = reg.EventDate - DateTime.UtcNow;
+                var isUpcoming = timeRemaining.TotalSeconds > 0;
+
+                <div class="col-12 col-lg-6">
+                    <div class="donor-pass-hologram p-4 position-relative">
+                        <!-- Top Pass Header -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge font-monospace px-2 py-1 mb-1" style="background: rgba(20, 184, 166, 0.2); color: var(--hemo-safety-teal); border: 1px solid rgba(20, 184, 166, 0.4);">
+                                    <i class="bi bi-qr-code me-1"></i> PASS #PASS-@reg.Id.ToString("D5")
+                                </span>
+                                <h4 class="text-white fw-bold mb-0">@reg.EventTitle</h4>
+                            </div>
+                            <span class="badge @(isUpcoming ? "bg-success text-white" : "bg-secondary text-light") font-monospace">
+                                @(isUpcoming ? "CONFIRMED ACTIVE" : "MISSION COMPLETED")
+                            </span>
+                        </div>
+
+                        <!-- Logistics Details -->
+                        <div class="p-3 rounded-3 mb-3" style="background: rgba(7, 10, 17, 0.6); border: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <span class="text-secondary font-monospace small d-block">RENDEZVOUS DATE</span>
+                                    <span class="text-white fw-bold">@reg.EventDate.ToString("MMM dd, yyyy")</span>
+                                    <span class="text-info font-monospace small d-block">@reg.EventDate.ToString("hh:mm tt") UTC</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-secondary font-monospace small d-block">DEPLOYMENT CENTER</span>
+                                    <span class="text-white fw-bold text-truncate d-block">@reg.EventLocation</span>
+                                    <span class="text-muted small">Registered: @reg.RegisteredAt.ToString("g")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pass Actions -->
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                            <a href="@($"/events/{reg.EventId}")" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-file-text me-1"></i> Mission Dossier
+                            </a>
+
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => ConfirmDelete(reg.Id)">
+                                <i class="bi bi-x-circle me-1"></i> Cancel Registration
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="hemovita-glass p-5 text-center my-4">
+            <i class="bi bi-card-checklist fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+            <h4 class="text-white fw-bold mb-2">No Active Donor Registrations</h4>
+            <p class="text-muted max-w-md mx-auto mb-4">
+                You have not registered for any upcoming blood donation missions yet. Join a community mobilization drive today and save lives.
+            </p>
+            <a href="/events" class="btn-vitality-pulse">
+                <i class="bi bi-compass"></i>
+                <span>Explore Active Missions Grid</span>
+            </a>
+        </div>
+    }
+
+    <!-- In-App Cancellation Modal -->
+    @if (showDeleteConfirmation)
+    {
+        <div class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center" 
+             style="background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); z-index: 1050;">
+            <div class="hemovita-glass p-4 max-w-md mx-3 shadow-lg border-danger border-opacity-50">
+                <div class="d-flex align-items-center gap-2 text-danger mb-3">
+                    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                    <h5 class="text-white fw-bold mb-0">Confirm Cancellation</h5>
+                </div>
+                <p class="text-light text-opacity-80 mb-4">
+                    Are you sure you want to revoke your registered donor pass? Your reserved appointment slot will be released back to the global volunteer pool.
+                </p>
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-secondary text-light" @onclick="CancelDelete">Keep Registration</button>
+                    <button class="btn btn-danger" @onclick="DeleteRegistration">Confirm Revocation</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<RegistrationDto> registrations = new List<RegistrationDto>();
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    private int registrationIdToDelete;
+    private bool showDeleteConfirmation = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRegistrations();
+    }
+
+    private async Task LoadRegistrations()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            registrations = await RegistrationService.GetMyRegistrationsAsync();
+            if (!string.IsNullOrEmpty(RegistrationService.LastErrorMessage))
+            {
+                errorMessage = RegistrationService.LastErrorMessage;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error retrieving personal registrations: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ConfirmDelete(int id)
+    {
+        registrationIdToDelete = id;
+        showDeleteConfirmation = true;
+    }
+
+    private async Task DeleteRegistration()
+    {
+        showDeleteConfirmation = false;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            var success = await RegistrationService.DeleteRegistrationAsync(registrationIdToDelete);
+            if (success)
+            {
+                successMessage = "Your donor registration was successfully revoked.";
+                await LoadRegistrations();
+            }
+            else
+            {
+                errorMessage = !string.IsNullOrEmpty(RegistrationService.LastErrorMessage)
+                    ? RegistrationService.LastErrorMessage
+                    : "Failed to delete the registration. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error during cancellation: {ex.Message}";
+        }
+        finally
+        {
+            registrationIdToDelete = 0;
+        }
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteConfirmation = false;
+        registrationIdToDelete = 0;
+    }
+}
